@@ -3,6 +3,8 @@ services:
     image: stalwartlabs/stalwart:latest
     container_name: rmail-stalwart
     restart: unless-stopped
+    extra_hosts:
+      - "${MAIL_HOSTNAME}:host-gateway"
     ports:
       - "25:25"       # SMTP (inbound mail)
       - "465:465"     # SMTPS (submission over TLS)
