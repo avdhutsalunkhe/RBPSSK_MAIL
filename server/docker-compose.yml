@@ -51,6 +51,9 @@ services:
     image: caddy:2-alpine
     container_name: rmail-caddy
     restart: unless-stopped
+    environment:
+      - MAIL_HOSTNAME=${MAIL_HOSTNAME}
+      - WEBMAIL_HOSTNAME=${WEBMAIL_HOSTNAME}
     ports:
       - "80:80"
       - "443:443"
