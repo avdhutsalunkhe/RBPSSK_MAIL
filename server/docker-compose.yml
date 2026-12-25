@@ -1,0 +1,74 @@
+services:
+  stalwart:
+    image: stalwartlabs/mail-server:latest
+    container_name: rmail-stalwart
+    restart: unless-stopped
+    ports:
+      - "25:25"       # SMTP (inbound mail)
+      - "465:465"     # SMTPS (submission over TLS)
+      - "587:587"     # Submission (STARTTLS)
+      - "993:993"     # IMAPS
+      - "4190:4190"   # ManageSieve
+      - "127.0.0.1:8080:8080" # Stalwart Admin & JMAP API (proxied by Caddy / RMAIL)
+    volumes:
+      - stalwart_data:/opt/stalwart-mail
+      - ./stalwart/config.toml:/opt/stalwart-mail/etc/config.toml:ro
+    environment:
+      - MAIL_DOMAIN=${MAIL_DOMAIN}
+      - MAIL_HOSTNAME=${MAIL_HOSTNAME}
+      - AWS_REGION=${AWS_REGION}
+      - AWS_S3_BUCKET=${AWS_S3_BUCKET}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+    networks:
+      - rmail-net
+
+  rmail-web:
+    build:
+      context: ../web
+      dockerfile: Dockerfile
+    container_name: rmail-web
+    restart: unless-stopped
+    depends_on:
+      - stalwart
+    environment:
+      - RMAIL_MODE=${RMAIL_MODE:-live}
+      - MAIL_DOMAIN=${MAIL_DOMAIN}
+      - IMAP_HOST=stalwart
+      - IMAP_PORT=993
+      - SMTP_HOST=stalwart
+      - SMTP_PORT=465
+      - STALWART_API_URL=http://stalwart:8080
+      - STALWART_ADMIN_USER=${STALWART_ADMIN_USER}
+      - STALWART_ADMIN_PASS=${STALWART_ADMIN_PASS}
+      - AWS_REGION=${AWS_REGION}
+      - AWS_S3_BUCKET=${AWS_S3_BUCKET}
+      - RMAIL_SESSION_SECRET=${RMAIL_SESSION_SECRET}
+    networks:
+      - rmail-net
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: rmail-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - rmail-web
+      - stalwart
+    networks:
+      - rmail-net
+
+volumes:
+  stalwart_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  rmail-net:
+    driver: bridge

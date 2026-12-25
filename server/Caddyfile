@@ -1,0 +1,9 @@
+{$WEBMAIL_HOSTNAME:webmail.yourdomain.com} {
+	encode gzip zstd
+	reverse_proxy rmail-web:3000
+}
+
+{$MAIL_HOSTNAME:mail.yourdomain.com} {
+	encode gzip zstd
+	reverse_proxy stalwart:8080
+}

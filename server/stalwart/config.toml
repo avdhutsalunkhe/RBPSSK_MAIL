@@ -1,0 +1,66 @@
+# Stalwart Mail Server configuration for RMAIL
+# Stores email blobs in AWS S3 (unlimited, durable) and indexes/metadata locally in RocksDB.
+
+[server]
+hostname = "%{env:MAIL_HOSTNAME}%"
+
+[server.listener.smtp]
+bind = ["[::]:25"]
+protocol = "smtp"
+
+[server.listener.submission]
+bind = ["[::]:587"]
+protocol = "smtp"
+tls.implicit = false
+
+[server.listener.submissions]
+bind = ["[::]:465"]
+protocol = "smtp"
+tls.implicit = true
+
+[server.listener.imaps]
+bind = ["[::]:993"]
+protocol = "imap"
+tls.implicit = true
+
+[server.listener.sieve]
+bind = ["[::]:4190"]
+protocol = "managesieve"
+tls.implicit = true
+
+[server.listener.http]
+bind = ["[::]:8080"]
+protocol = "http"
+
+# Local metadata + full-text index
+[store.rocksdb]
+type = "rocksdb"
+path = "/opt/stalwart-mail/data"
+compression = "lz4"
+
+# AWS S3 Blob Storage for raw emails & attachments
+[store.s3]
+type = "s3"
+bucket = "%{env:AWS_S3_BUCKET}%"
+region = "%{env:AWS_REGION}%"
+key-prefix = "blobs/"
+
+[storage]
+data = "rocksdb"
+fts = "rocksdb"
+lookup = "rocksdb"
+blob = "s3"
+directory = "internal"
+
+[directory.internal]
+type = "internal"
+store = "rocksdb"
+
+# Allow catch-all and unlimited aliases per domain
+[session.rcpt]
+catch-all = true
+max-recipients = 100
+
+[authentication.fallback-admin]
+user = "%{env:STALWART_ADMIN_USER}%"
+secret = "%{env:STALWART_ADMIN_PASS}%"
