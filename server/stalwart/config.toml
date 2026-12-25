@@ -23,6 +23,11 @@ bind = ["[::]:993"]
 protocol = "imap"
 tls.implicit = true
 
+[server.listener.imap]
+bind = ["[::]:143"]
+protocol = "imap"
+tls.implicit = false
+
 [server.listener.sieve]
 bind = ["[::]:4190"]
 protocol = "managesieve"
@@ -48,6 +53,8 @@ type = "s3"
 bucket = "%{env:AWS_S3_BUCKET}%"
 region = "%{env:AWS_REGION}%"
 key-prefix = "blobs/"
+access-key = "%{env:AWS_ACCESS_KEY_ID}%"
+secret-key = "%{env:AWS_SECRET_ACCESS_KEY}%"
 
 [storage]
 data = "rocksdb"
