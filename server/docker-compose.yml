@@ -35,14 +35,18 @@ services:
       - RMAIL_MODE=${RMAIL_MODE:-live}
       - MAIL_DOMAIN=${MAIL_DOMAIN}
       - IMAP_HOST=stalwart
-      - IMAP_PORT=993
+      - IMAP_PORT=${IMAP_PORT:-143}
+      - IMAP_USER=${IMAP_USER:-admin@rbpssk.in}
+      - IMAP_PASS=${IMAP_PASS:-}
       - SMTP_HOST=stalwart
-      - SMTP_PORT=465
+      - SMTP_PORT=${SMTP_PORT:-587}
       - STALWART_API_URL=http://stalwart:8080
       - STALWART_ADMIN_USER=${STALWART_ADMIN_USER}
       - STALWART_ADMIN_PASS=${STALWART_ADMIN_PASS}
       - AWS_REGION=${AWS_REGION}
       - AWS_S3_BUCKET=${AWS_S3_BUCKET}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - RMAIL_SESSION_SECRET=${RMAIL_SESSION_SECRET}
     networks:
       - rmail-net

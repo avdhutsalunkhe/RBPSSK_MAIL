@@ -181,10 +181,11 @@ function writeDemoDb(db: DemoDb): void {
 }
 
 function getImapClient(): ImapFlow {
+  const port = Number(process.env.IMAP_PORT || 143);
   return new ImapFlow({
     host: process.env.IMAP_HOST || "localhost",
-    port: Number(process.env.IMAP_PORT || 993),
-    secure: true,
+    port,
+    secure: port === 993,
     auth: {
       user: process.env.IMAP_USER || `me@${MAIL_DOMAIN}`,
       pass: process.env.IMAP_PASS || "",
