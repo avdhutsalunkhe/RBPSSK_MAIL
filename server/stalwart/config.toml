@@ -39,7 +39,7 @@ use-x-forwarded = true
 # Local metadata + full-text index
 [store.rocksdb]
 type = "rocksdb"
-path = "/opt/stalwart-mail/data"
+path = "/opt/stalwart/data"
 compression = "lz4"
 
 # AWS S3 Blob Storage for raw emails & attachments
