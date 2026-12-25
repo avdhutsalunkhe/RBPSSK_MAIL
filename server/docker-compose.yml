@@ -16,6 +16,7 @@ services:
     environment:
       - MAIL_DOMAIN=${MAIL_DOMAIN}
       - MAIL_HOSTNAME=${MAIL_HOSTNAME}
+      - STALWART_PUBLIC_URL=https://${MAIL_HOSTNAME}
       - AWS_REGION=${AWS_REGION}
       - AWS_S3_BUCKET=${AWS_S3_BUCKET}
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}

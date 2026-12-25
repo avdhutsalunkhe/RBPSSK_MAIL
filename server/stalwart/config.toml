@@ -32,6 +32,10 @@ tls.implicit = true
 bind = ["[::]:8080"]
 protocol = "http"
 
+[http]
+url = "https://%{env:MAIL_HOSTNAME}%"
+use-x-forwarded = true
+
 # Local metadata + full-text index
 [store.rocksdb]
 type = "rocksdb"
