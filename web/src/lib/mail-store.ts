@@ -450,6 +450,17 @@ export async function listAliases(): Promise<{
   }
 
   const db = readDemoDb();
+  const imapUser = process.env.IMAP_USER;
+  if (imapUser && !db.aliases.some((a) => a.address === imapUser)) {
+    db.aliases.unshift({
+      id: "alias-primary",
+      address: imapUser,
+      target: imapUser,
+      note: "Primary Stalwart account",
+      createdAt: new Date().toISOString(),
+      active: true,
+    });
+  }
   return { aliases: db.aliases, catchAllEnabled: db.catchAllEnabled };
 }
 
@@ -462,7 +473,7 @@ export async function createAlias(input: {
     .toLowerCase()
     .replace(/[^a-z0-9._+-]/g, "");
   const address = `${cleanLocal}@${MAIL_DOMAIN}`;
-  const target = input.target || `me@${MAIL_DOMAIN}`;
+  const target = input.target || process.env.IMAP_USER || `me@${MAIL_DOMAIN}`;
 
   if (IS_LIVE && process.env.STALWART_API_URL) {
     const auth = Buffer.from(
@@ -480,7 +491,7 @@ export async function createAlias(input: {
         emails: [address],
         secrets: [crypto.randomBytes(16).toString("hex")],
       }),
-    });
+    }).catch(() => null);
   }
 
   const entry: AliasEntry = {
@@ -492,11 +503,9 @@ export async function createAlias(input: {
     active: true,
   };
 
-  if (!IS_LIVE) {
-    const db = readDemoDb();
-    db.aliases.unshift(entry);
-    writeDemoDb(db);
-  }
+  const db = readDemoDb();
+  db.aliases.unshift(entry);
+  writeDemoDb(db);
 
   return entry;
 }
@@ -506,7 +515,6 @@ export async function toggleAlias(
   action: "toggle" | "delete" | "catchAll",
   value?: boolean
 ): Promise<void> {
-  if (IS_LIVE) return;
   const db = readDemoDb();
   if (action === "catchAll") {
     db.catchAllEnabled = Boolean(value);
